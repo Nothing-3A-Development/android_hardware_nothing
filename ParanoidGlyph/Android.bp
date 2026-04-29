@@ -64,6 +64,7 @@ android_app {
         "ParanoidGlyph-core",
     ],
     required: [
+        "ParanoidGlyphPhone3aProRes",
         "privapp_whitelist_co.aospa.glyph.xml",
         "whitelist_co.aospa.glyph.xml",
     ],
