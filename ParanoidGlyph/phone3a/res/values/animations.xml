@@ -25,6 +25,7 @@
     <integer-array name="glyph_settings_animations_supported_pattern_lengths" translatable="false">
         <item>36</item>
     </integer-array>
+    <integer name="glyph_settings_animations_pattern_max" translatable="false">4095</integer>
 
     <!-- Battery Animations -->
     <integer name="glyph_settings_battery_levels_num" translatable="false">11</integer>
