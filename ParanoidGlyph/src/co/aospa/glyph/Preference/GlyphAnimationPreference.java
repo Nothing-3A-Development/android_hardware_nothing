@@ -228,7 +228,7 @@ public class GlyphAnimationPreference extends Preference {
             if (brightness <= 0) {
                 imageView.setAlpha(0.3f);
             } else {
-                float brightnessFactor = (float) (0.4 + 0.6 * (brightness / (double) Constants.getMaxBrightness()));
+                float brightnessFactor = (float) (0.4 + 0.6 * (brightness / (double) Constants.getMaxPatternBrightness()));
                 imageView.setAlpha(brightnessFactor);
             }
         }

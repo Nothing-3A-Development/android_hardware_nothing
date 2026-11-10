@@ -397,9 +397,12 @@ public final class AnimationManager {
     }
 
     private static void updateLedFrame(String[] pattern) {
-        updateLedFrame(Arrays.stream(pattern)
-                .mapToInt(Integer::parseInt)
-                .toArray());
+        float scale = (float) Constants.getMaxBrightness() / Constants.getMaxPatternBrightness();
+        float[] floatPattern = new float[pattern.length];
+        for (int i = 0; i < pattern.length; i++) {
+            floatPattern[i] = Integer.parseInt(pattern[i]) * scale;
+        }
+        updateLedFrame(floatPattern);
     }
 
     public static void updateLedFrame(int[] pattern) {

@@ -31,6 +31,7 @@ public final class Constants {
 
     private static int brightness = -1;
     private static int brightnessMax = -1;
+    private static int patternBrightnessMax = -1;
     private static int[] brightnessLevels = null;
     private static int[] supportedAnimationPatternLengths = null;
 
@@ -94,6 +95,13 @@ public final class Constants {
             brightnessMax = ResourceUtils.getInteger("glyph_settings_brightness_max");
 
         return brightnessMax;
+    }
+
+    public static int getMaxPatternBrightness() {
+        if (patternBrightnessMax == -1)
+            patternBrightnessMax = ResourceUtils.getInteger("glyph_settings_animations_pattern_max");
+
+        return patternBrightnessMax;
     }
 
     public static int[] getBrightnessLevels() {

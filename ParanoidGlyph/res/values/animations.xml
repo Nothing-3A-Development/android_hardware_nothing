@@ -21,6 +21,8 @@
     </string-array>
     <integer-array name="glyph_settings_animations_supported_pattern_lengths" translatable="false">
     </integer-array>
+    <!-- Range of the values in the patterns, if it differs from the LEDs -->
+    <integer name="glyph_settings_animations_pattern_max" translatable="false">@integer/glyph_settings_brightness_max</integer>
 
     <!-- Battery Animations -->
     <bool name="glyph_settings_battery_dot" translatable="false">false</bool>
