@@ -49,7 +49,7 @@ public class GlyphAnimationPreference extends Preference {
     private Activity mActivity;
 
     private String animationName;
-    private boolean animationTerminated;
+    private volatile boolean animationTerminated;
     private volatile boolean animationPaused = true;
     private boolean animationReversed = false;
     private int animationTimeBetween = 0;
@@ -201,9 +201,15 @@ public class GlyphAnimationPreference extends Preference {
         @Override
         public void run() {
             while (!animationTerminated) {
-                while (animationPaused) {
-                    Thread.onSpinWait();
+                // updateAnimation() and onDetached() interrupt the thread when something changes
+                while (animationPaused && !animationTerminated) {
+                    try {
+                        Thread.sleep(1000);
+                    } catch (InterruptedException e) {
+                        // Look at the flags again
+                    }
                 }
+                if (animationTerminated) break;
                 String playMode = (animationReversed) ? "reverse" : "forwards";
                 if (DEBUG) Log.d(TAG, "Displaying animation | name: " + animationName + " mode: " + playMode);
                 try (BufferedReader reader = new BufferedReader(new InputStreamReader(

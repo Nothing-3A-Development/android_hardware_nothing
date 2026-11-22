@@ -18,6 +18,7 @@ package co.aospa.glyph.Manager;
 
 import android.content.Context;
 import android.os.PowerManager;
+import android.os.SystemClock;
 import android.util.Log;
 
 import com.android.internal.util.ArrayUtils;
@@ -396,7 +397,9 @@ public final class AnimationManager {
             } finally {
                 if (StatusManager.isAllLedActive()) {
                     if (DEBUG) Log.d(TAG, "All LED active, pause playing animation | name: " + name);
-                    while (StatusManager.isAllLedActive()) {}
+                    while (StatusManager.isAllLedActive()) {
+                        SystemClock.sleep(50);
+                    }
                 }
             }
         }
