@@ -38,6 +38,7 @@ import java.util.stream.Stream;
 import co.aospa.glyph.Constants.Constants;
 import co.aospa.glyph.Utils.AnimationUtils;
 import co.aospa.glyph.Utils.FileUtils;
+import co.aospa.glyph.Utils.FrameClock;
 import co.aospa.glyph.Utils.ResourceUtils;
 
 public final class AnimationManager {
@@ -114,9 +115,11 @@ public final class AnimationManager {
         BufferedReader reader = new BufferedReader(new StringReader(csv));
         try {
             Iterator<String> it = AnimationUtils.iterateCsvLines(reader, false, false);
+            FrameClock clock = new FrameClock();
             while (it.hasNext()) {
                 if (checkInterruption("csv")) throw new InterruptedException();
                 String[] pattern = it.next().split(",");
+                if (!clock.next()) continue;
                 if (ArrayUtils.contains(Constants.getSupportedAnimationPatternLengths(), pattern.length)) {
                     updateLedFrame(pattern);
                 } else {
@@ -124,7 +127,6 @@ public final class AnimationManager {
                         Log.d(TAG, "Animation line length mismatch | name: " + name + " | line: " + it.next());
                     throw new InterruptedException();
                 }
-                Thread.sleep(16, 666000);
             }
         } catch (Exception e) {
             if (DEBUG)
@@ -173,16 +175,17 @@ public final class AnimationManager {
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(
                 ResourceUtils.getAnimation(name)))) {
             Iterator<String> it = AnimationUtils.iterateCsvLines(reader, reverse, shouldAlternate);
+            FrameClock clock = new FrameClock();
             while (it.hasNext()) {
                 if (checkInterruption("csv")) throw new InterruptedException();
                 String[] pattern = it.next().split(",");
+                if (!clock.next()) continue;
                 if (ArrayUtils.contains(Constants.getSupportedAnimationPatternLengths(), pattern.length)) {
                     updateLedFrame(pattern);
                 } else {
                     if (DEBUG) Log.d(TAG, "Animation line length mismatch | name: " + name + " | line: " + it.next());
                     throw new InterruptedException();
                 }
-                Thread.sleep(16, 666000);
             }
         } catch (Exception e) {
             if (DEBUG) Log.d(TAG, "Exception while playing animation | name: " + name + " | exception: " + e);
@@ -376,16 +379,17 @@ public final class AnimationManager {
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(
                     ResourceUtils.getCallAnimation(name)))) {
                 Iterator<String> it = AnimationUtils.iterateCsvLines(reader, reversed);
+                FrameClock clock = new FrameClock();
                 while (it.hasNext()) {
                     if (checkInterruption("call")) throw new InterruptedException();
                     String[] pattern = it.next().split(",");
+                    if (!clock.next()) continue;
                     if (ArrayUtils.contains(Constants.getSupportedAnimationPatternLengths(), pattern.length)) {
                         updateLedFrame(pattern);
                     } else {
                         if (DEBUG) Log.d(TAG, "Animation line length mismatch | name: " + name + " | line: " + it.next());
                         throw new InterruptedException();
                     }
-                    Thread.sleep(16, 666000);
                 }
             } catch (Exception e) {
                 if (DEBUG) Log.d(TAG, "Exception while playing animation | name: " + name + " | exception: " + e);

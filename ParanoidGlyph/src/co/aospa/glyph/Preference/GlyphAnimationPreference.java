@@ -38,6 +38,7 @@ import java.util.Iterator;
 import co.aospa.glyph.R;
 import co.aospa.glyph.Constants.Constants;
 import co.aospa.glyph.Utils.AnimationUtils;
+import co.aospa.glyph.Utils.FrameClock;
 import co.aospa.glyph.Utils.ResourceUtils;
 
 public class GlyphAnimationPreference extends Preference {
@@ -209,8 +210,10 @@ public class GlyphAnimationPreference extends Preference {
                         ResourceUtils.getAnimation(animationName)))) {
                     if (alternateOnce) animationReversed = false;
                     Iterator<String> it = AnimationUtils.iterateCsvLines(reader, animationReversed, alternateOnce);
+                    FrameClock clock = new FrameClock();
                     while (it.hasNext()) {
                         String[] split = it.next().split(",");
+                        if (!clock.next()) continue;
                         if (Constants.Device.isPhone1() && split.length == 5) { // Phone (1) pattern on Phone (1)
                             mActivity.runOnUiThread(() -> {
                                 for (int i = 0; i < animationSlugs.length; i++) {
@@ -261,7 +264,6 @@ public class GlyphAnimationPreference extends Preference {
                             if (DEBUG) Log.d(TAG, "Animation line length mismatch | name: " + animationName + " | line: " + it.next());
                             updateAnimation(false);
                         }
-                        Thread.sleep(16, 666000);
                     }
                     Thread.sleep(animationTimeBetween);
                 } catch (Exception e) {
