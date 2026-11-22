@@ -54,7 +54,8 @@ public class BatterySaverService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        if (intent.getAction() != null && "co.aospa.glyph.UPDATE_BATTERY_SAVER".equals(intent.getAction())) {
+        // The intent is null when the system restarts the service after the process died
+        if (intent != null && "co.aospa.glyph.UPDATE_BATTERY_SAVER".equals(intent.getAction())) {
             trackBatterySaver = intent.getBooleanExtra("status", false);
         }
         updateStatus();
