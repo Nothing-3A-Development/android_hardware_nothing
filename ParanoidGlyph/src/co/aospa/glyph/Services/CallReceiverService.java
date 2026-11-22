@@ -19,11 +19,13 @@ package co.aospa.glyph.Services;
 import android.content.Intent;
 import android.database.Cursor;
 import android.media.AudioManager;
+import android.media.AudioSystem;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.IBinder;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.provider.ContactsContract;
 import android.telecom.Call;
 import android.telecom.InCallService;
@@ -48,9 +50,18 @@ public class CallReceiverService extends InCallService {
     private int contactId = 0;
     private String callingPkg = null;
 
+    // The longest the pattern waits for the ringtone before it starts without it
+    private static final long RINGTONE_WAIT_MS = 2000;
+    private static final long RINGTONE_POLL_MS = 10;
+
+    private volatile boolean mRinging;
+
     private final Runnable playCall = new Runnable() {
         @Override
         public void run() {
+            awaitRingtone();
+            if (!mRinging) return;
+
             if (contactId != 0
                     && SettingsManager.contactHasGlyphCallConfig(contactId)) {
                 AnimationManager.playCall(
@@ -176,11 +187,41 @@ public class CallReceiverService extends InCallService {
 
     private void enableCallAnimation() {
         if (DEBUG) Log.d(TAG, "enableCallAnimation");
+        mRinging = true;
         mThreadHandler.post(playCall);
+    }
+
+    /**
+     * A call is reported before its ringtone can be heard, Telecom still has to prepare the
+     * player and open the output. Hold the pattern back until the ring stream plays, so the
+     * lights start with the sound and not ahead of it.
+     */
+    private void awaitRingtone() {
+        if (mAudioManager.getRingerMode() != AudioManager.RINGER_MODE_NORMAL
+                || mAudioManager.getStreamVolume(AudioManager.STREAM_RING) == 0) {
+            // Nothing will be heard, so there is nothing to wait for
+            return;
+        }
+
+        final long start = SystemClock.elapsedRealtime();
+        while (mRinging && !AudioSystem.isStreamActive(AudioSystem.STREAM_RING, 0)) {
+            if (SystemClock.elapsedRealtime() - start >= RINGTONE_WAIT_MS) {
+                if (DEBUG) Log.d(TAG, "No ringtone after " + RINGTONE_WAIT_MS + " ms");
+                return;
+            }
+            SystemClock.sleep(RINGTONE_POLL_MS);
+        }
+
+        // The stream counts as playing shortly before the sound leaves the speaker
+        SystemClock.sleep(mAudioManager.getOutputLatency(AudioManager.STREAM_RING));
+        if (DEBUG) {
+            Log.d(TAG, "Ringtone playing after " + (SystemClock.elapsedRealtime() - start) + " ms");
+        }
     }
 
     private void disableCallAnimation() {
         if (DEBUG) Log.d(TAG, "disableCallAnimation");
+        mRinging = false;
         if (mThreadHandler.hasCallbacks(playCall))
             mThreadHandler.removeCallbacks(playCall);
         AnimationManager.stopCall();
